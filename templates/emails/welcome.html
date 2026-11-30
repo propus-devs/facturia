@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Te damos la bienvenida a FacturIA</title>
+</head>
+<body style="margin:0;padding:0;background-color:#eef1f6;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef1f6;padding:24px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background-color:#ffffff;border-radius:12px;overflow:hidden;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#1f2937;">
+        <tr><td align="center" style="background-color:#050816;padding:28px 24px;">
+          <img src="cid:{{ logo_cid }}" width="72" height="72" alt="FacturIA" style="display:block;border:0;border-radius:14px;">
+          <div style="margin-top:12px;font-size:20px;font-weight:600;letter-spacing:.5px;color:#ffffff;">FacturIA</div>
+        </td></tr>
+        <tr><td style="padding:32px 32px 8px 32px;">
+          <h1 style="margin:0 0 16px 0;font-size:22px;line-height:1.3;color:#111827;">Te damos la bienvenida, {{ name }}</h1>
+          <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;">
+            Tu cuenta de FacturIA para <strong>{{ company }}</strong> ya está lista. Desde ahora puedes subir tus facturas y tickets, revisarlos y consultar tus métricas en un único lugar.
+          </p>
+          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 24px 0;background-color:#f3f5fa;border-radius:8px;">
+            <tr><td style="padding:14px 16px;font-size:14px;line-height:1.5;">
+              <span style="color:#6b7280;">Tu usuario</span><br>
+              <strong style="font-size:16px;color:#111827;">{{ username }}</strong>
+            </td></tr>
+          </table>
+          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px 0;">
+            <tr><td style="background-color:#2563eb;border-radius:8px;">
+              <a href="{{ login_url }}" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">Acceder a FacturIA</a>
+            </td></tr>
+          </table>
+          <p style="margin:0 0 8px 0;font-size:14px;line-height:1.6;color:#4b5563;">
+            Tu administrador te facilitará una contraseña provisional para tu primer acceso. Una vez dentro, puedes cambiarla cuando quieras desde la sección <strong>Cuenta</strong> de la aplicación. Si tienes cualquier duda para acceder, ponte en contacto con tu administrador.
+          </p>
+        </td></tr>
+        <tr><td style="padding:16px 32px 32px 32px;font-size:14px;line-height:1.6;color:#4b5563;">
+          Un saludo,<br>El equipo de FacturIA
+        </td></tr>
+        <tr><td style="padding:16px 32px;background-color:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.5;color:#9ca3af;">
+          Si el botón no funciona, copia este enlace en tu navegador:<br>
+          <a href="{{ login_url }}" style="color:#6b7280;word-break:break-all;">{{ login_url }}</a>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% autoescape off %}Hola {{ name }},
+
+Te damos la bienvenida a FacturIA. Tu cuenta para {{ company }} ya está lista: desde ahora puedes subir tus facturas y tickets, revisarlos y consultar tus métricas en un único lugar.
+
+Tu usuario: {{ username }}
+Acceso: {{ login_url }}
+
+Tu administrador te facilitará una contraseña provisional para tu primer acceso. Una vez dentro, puedes cambiarla cuando quieras desde la sección «Cuenta» de la aplicación. Si tienes cualquier duda para acceder, ponte en contacto con tu administrador.
+
+Un saludo,
+El equipo de FacturIA
+{% endautoescape %}

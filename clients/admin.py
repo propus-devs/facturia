@@ -1,7 +1,13 @@
-from django.contrib import admin
+import logging
+
+from django.contrib import admin, messages
+from django.db import transaction
 from django.contrib.admin.decorators import register
 from clients.models import Client, CustomUser, Role
 from django.contrib.auth.admin import UserAdmin
+
+logger = logging.getLogger(__name__)
+
 
 @register(Client)
 class ClientAdmin(admin.ModelAdmin):
@@ -27,6 +33,21 @@ class CustomUserAdmin(UserAdmin):
     )
 
     filter_horizontal = ('roles',)  # útil para ManyToMany
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if not change and obj.email and obj.is_active:
+            transaction.on_commit(lambda: self._queue_welcome(request, obj.pk))
+
+    @staticmethod
+    def _queue_welcome(request, user_id):
+        from clients.tasks import send_welcome_email
+
+        try:
+            send_welcome_email.delay(user_id)
+        except Exception:  # broker caído: el usuario ya está creado, solo se avisa
+            logger.error("welcome email user=%s: cola no disponible", user_id, exc_info=True)
+            messages.warning(request, "Usuario creado, pero no se pudo encolar el correo de bienvenida.")
 
     def get_roles(self, obj):
         return ", ".join([r.name for r in obj.roles.all()])
