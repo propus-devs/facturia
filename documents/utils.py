@@ -118,8 +118,10 @@ def export_to_excel(qs):
     return response
 
 from weasyprint import HTML
+from weasyprint.text.fonts import FontConfiguration
 def render_pdf_from_html(html, *, base_url=None):
-    return HTML(string=html, base_url=base_url).write_pdf()
+    # Sin FontConfiguration, WeasyPrint ignora las reglas @font-face
+    return HTML(string=html, base_url=base_url).write_pdf(font_config=FontConfiguration())
 
 def export_invoice_pdf(invoice, *, base_url=None):
     html = render_to_string(

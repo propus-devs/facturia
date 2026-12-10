@@ -243,3 +243,29 @@ def test_service_rejects_fractional_quantity_and_stores_integer(ctx):
         make(ctx, lines=[L(qty="1.5")])
     doc = make(ctx, lines=[L(qty="3.0")])
     assert doc.lines.get().quantity == 3 and doc.total_amount == D("363.00")
+
+
+@pytest.mark.parametrize("detail, expected", [
+    ("", "Panel 515W"),
+    ("Bifacial\r\n25 años de garantía", "Panel 515W\nBifacial\n25 años de garantía"),
+])
+def test_line_form_joins_title_and_optional_detail(detail, expected):
+    from documents.forms.issued import IssuedLineForm, split_description
+    form = IssuedLineForm({"description": "Panel 515W", "detail": detail})
+    assert form.is_valid()
+    assert form.cleaned_data["description"] == expected
+    assert split_description(expected)["description"] == "Panel 515W"
+
+
+def test_line_form_rejects_title_plus_detail_over_500_chars():
+    from documents.forms.issued import IssuedLineForm
+    form = IssuedLineForm({"description": "T", "detail": "x" * 500})
+    assert not form.is_valid() and "detail" in form.errors
+
+
+@pytest.mark.django_db
+def test_pdf_shows_detail_block_only_when_there_is_one(ctx):
+    from documents.services.pdf_issued import render_issued_html
+    assert 'class="item-detail"' not in render_issued_html(make(ctx, lines=[L(desc="Solo título")]))
+    html = render_issued_html(make(ctx, lines=[L(desc="Título\nCon descripción")]))
+    assert 'class="item-detail">Con descripción<' in html

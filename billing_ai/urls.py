@@ -3,7 +3,6 @@ from django.urls import path, include
 from documents.public_views import PublicQuotePDFView, PublicQuoteView
 from django.contrib.auth.views import LoginView, LogoutView
 from django.views.generic import RedirectView
-from django.conf import settings
 from django.http import JsonResponse
 from django.templatetags.static import static
 from django.views.decorators.cache import cache_control
@@ -50,10 +49,6 @@ urlpatterns = [
     path('finance/', include("finance.urls")),
     path('clients/', include("clients.urls")),
 ]
-
-if settings.DEBUG and "debug_toolbar" in settings.INSTALLED_APPS:
-    from debug_toolbar.toolbar import debug_toolbar_urls
-    urlpatterns += debug_toolbar_urls()
 
 
 

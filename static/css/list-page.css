@@ -167,6 +167,7 @@
   .field-row { grid-template-columns: 1fr; }
   .filter-actions .btn { flex: 1; }
   .results-bar { gap: 0.5rem; }
+  .results-bar > .results-count { flex: 1 1 100%; text-align: center; }
   .results-actions { flex: 1 1 100%; }
   .results-actions .btn { flex: 1; }
   .pager a, .pager span.page { min-width: 2.5rem; height: 2.5rem; }

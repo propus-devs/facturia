@@ -21,7 +21,7 @@
 .pq-banner { --tone: var(--muted-color); }
 
 .pq-lines .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pq-lines td.desc { overflow-wrap: anywhere; min-width: 12rem; }
+.pq-lines td.desc { overflow-wrap: anywhere; min-width: 12rem; white-space: pre-line; }
 
 .pq-totals { margin: 0 0 0 auto; width: min(100%, 360px); display: flex; flex-direction: column; gap: 0.35rem; }
 .pq-totals > div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.88rem; }

@@ -14,7 +14,7 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 from billing_ai.storage import private_file_response
 from clients.forms import BillingSettingsForm
 from documents.forms.issued import (
-    ContactQuickForm, IssuedDocumentForm, IssuedLineFormSet, lines_from_formset,
+    ContactQuickForm, IssuedDocumentForm, IssuedLineFormSet, lines_from_formset, split_description,
 )
 from documents.models import Document
 from documents.selectors.document_selector import DocumentSelector
@@ -103,7 +103,7 @@ class IssuedFormView(LoginRequiredMixin, View):
                 "apply_surcharge": iss.apply_surcharge, "category": doc.category, "tags": doc.tags.all(),
                 "notes": iss.notes,
             }
-            lines = [{"description": l.description, "quantity": _whole(l.quantity), "unit_price": l.unit_price,
+            lines = [{**split_description(l.description), "quantity": _whole(l.quantity), "unit_price": l.unit_price,
                       "tax_rate": l.tax_rate, "discount_pct": l.discount_pct} for l in doc.lines.all()]
             form = IssuedDocumentForm(initial=initial, client=client, types=types)
             formset = IssuedLineFormSet(initial=lines, prefix="lines")

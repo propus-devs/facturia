@@ -1,8 +1,10 @@
-<!DOCTYPE html>
+{% load ui %}<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
     <style>
+        {% pdf_fonts %}
+        h1, h2, h3 { font-family: Manrope, Inter, Helvetica, Arial, sans-serif; }
         @page {
             size: A4;
             margin: 25px 20px;
@@ -15,7 +17,7 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: Inter, Helvetica, Arial, sans-serif;
             font-size: 11px;
             color: #111827;
         }

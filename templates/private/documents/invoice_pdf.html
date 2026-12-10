@@ -1,10 +1,12 @@
-<!DOCTYPE html>
+{% load ui %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <style>
+        {% pdf_fonts %}
+        h1, h2, h3 { font-family: Manrope, Inter, Helvetica, Arial, sans-serif; }
         @page { size: A4; margin: 24mm 18mm; }
-        body { font-family: Arial, sans-serif; color: #1f2937; font-size: 12px; }
+        body { font-family: Inter, Helvetica, Arial, sans-serif; color: #1f2937; font-size: 12px; }
         .header { display: flex; justify-content: space-between; margin-bottom: 24px; }
         .title { font-size: 24px; font-weight: bold; margin: 0; }
         .muted { color: #6b7280; }

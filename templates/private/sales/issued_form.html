@@ -56,7 +56,10 @@
         {% for f in formset %}
         <div class="line-row{% if f.errors %} has-error{% endif %}">
           {% for e in f.non_field_errors %}<p class="form-error line-error">{{ e }}</p>{% endfor %}
-          <div class="line-cell line-desc"><label for="{{ f.description.id_for_label }}">Concepto</label>{{ f.description }}</div>
+          <div class="line-cell line-desc">
+            <label for="{{ f.description.id_for_label }}">Título</label>{{ f.description }}
+            <label for="{{ f.detail.id_for_label }}">Descripción (opcional)</label>{{ f.detail }}
+          </div>
           <div class="line-cell"><label for="{{ f.quantity.id_for_label }}">Cantidad</label>{{ f.quantity }}</div>
           <div class="line-cell"><label for="{{ f.unit_price.id_for_label }}">Precio</label>{{ f.unit_price }}</div>
           <div class="line-cell"><label for="{{ f.tax_rate.id_for_label }}">IVA %</label>{{ f.tax_rate }}</div>
@@ -105,7 +108,10 @@
 
 <template id="line-template">
   <div class="line-row">
-    <div class="line-cell line-desc"><label for="id_{{ formset.prefix }}-__prefix__-description">Concepto</label>{{ formset.empty_form.description }}</div>
+    <div class="line-cell line-desc">
+      <label for="id_{{ formset.prefix }}-__prefix__-description">Título</label>{{ formset.empty_form.description }}
+      <label for="id_{{ formset.prefix }}-__prefix__-detail">Descripción (opcional)</label>{{ formset.empty_form.detail }}
+    </div>
     <div class="line-cell"><label for="id_{{ formset.prefix }}-__prefix__-quantity">Cantidad</label>{{ formset.empty_form.quantity }}</div>
     <div class="line-cell"><label for="id_{{ formset.prefix }}-__prefix__-unit_price">Precio</label>{{ formset.empty_form.unit_price }}</div>
     <div class="line-cell"><label for="id_{{ formset.prefix }}-__prefix__-tax_rate">IVA %</label>{{ formset.empty_form.tax_rate }}</div>

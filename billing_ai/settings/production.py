@@ -20,10 +20,6 @@ CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "3600"))
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
-# Sin debug toolbar en producción
-INSTALLED_APPS = [a for a in INSTALLED_APPS if a != "debug_toolbar"]
-MIDDLEWARE = [m for m in MIDDLEWARE if "debug_toolbar" not in m]
-
 def _origin(host):
     host = host.strip()
     return f"https://*{host}" if host.startswith(".") else f"https://{host}"

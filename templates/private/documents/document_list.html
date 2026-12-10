@@ -130,8 +130,8 @@
     {% if page_obj.paginator.count %}<strong>{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong> de <strong>{{ page_obj.paginator.count }}</strong> documentos{% else %}Sin resultados{% endif %}
   </div>
   <div class="results-actions">
-    <a href="{% url 'documents:export' %}?{{ request.GET.urlencode }}" class="btn">{% icon "download" %} Exportar CSV</a>
-    <a href="{% url 'documents:export_preview' %}?{{ querystring }}&format=pdf" class="btn">{% icon "view" %} Vista previa</a>
+    <a href="{% url 'documents:export' %}?{{ request.GET.urlencode }}" class="btn btn-ghost btn-sm">{% icon "download" %} Exportar CSV</a>
+    <a href="{% url 'documents:export_preview' %}?{{ querystring }}&format=pdf" class="btn btn-ghost btn-sm">{% icon "view" %} Vista previa</a>
   </div>
 </div>
 

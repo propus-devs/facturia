@@ -141,7 +141,7 @@ python manage.py collectstatic --noinput
 
 ## Configuración
 
-- `DJANGO_SETTINGS_MODULE`: `billing_ai.settings.base` (por defecto en `pytest.ini`; define SQLite y solo es la base de las otras dos), `docker_dev` (la que usa el desarrollo diario en Docker; Postgres, debug toolbar) y `production` (HTTPS, Postgres, sin debug toolbar, R2 obligatorio).
+- `DJANGO_SETTINGS_MODULE`: `billing_ai.settings.base` (por defecto en `pytest.ini`; define SQLite y solo es la base de las otras dos), `docker_dev` (la que usa el desarrollo diario en Docker; Postgres) y `production` (HTTPS, Postgres, R2 obligatorio).
 - Variables en `.env` (python-dotenv). Plantillas: `.env.prod.example`, `.env.easypanel.example`. Principales: `SECRET_KEY`, `ALLOWED_HOSTS`, `POSTGRES_*`, `R2_*`, `ANTHROPIC_API_KEY`, `CELERY_BROKER_URL`.
 - Extracción: `EXTRACTION_MODEL` (claude-haiku-5-5), `EXTRACTION_FALLBACK_MODEL` (claude-sonnet-5-5), `EXTRACTION_EFFORT`, `EXTRACTION_MAX_TOKENS`, `EXTRACTION_MAX_PAGES` (20), `EXTRACTION_MAX_IMAGE_SIDE/MB`, `EXTRACTION_AUTO_APPROVE*`, `UPLOAD_MAX_FILE_MB` (20), `CELERY_TASK_ALWAYS_EAGER` (tests/depuración).
 - Despliegue: `docker-compose.yml` (dev), `docker-compose.prod.yml` (Postgres propio), `docker-compose.easypanel.yml` (Postgres de Easypanel; web + redis + worker). `entrypoint.sh` ejecuta `collectstatic` + `migrate` y arranca Gunicorn; el worker sustituye el `command`.

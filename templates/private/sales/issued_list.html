@@ -41,7 +41,7 @@
 
   {% if documents %}
   <div class="table-wrapper">
-    <table class="table">
+    <table class="table table-cards">
       <thead>
         <tr>
           <th>Número</th><th>Contacto</th><th class="hide-sm">Tipo</th><th class="hide-sm">Fecha</th>
@@ -51,12 +51,12 @@
       <tbody>
         {% for d in documents %}
         <tr>
-          <td><a href="{% url 'sales:detail' d.pk %}">{{ d.document_number|default:"Sin número" }}</a></td>
-          <td class="cell-wrap">{{ d.company.name|default:"—" }}</td>
-          <td class="hide-sm muted">{{ d.get_document_type_display }}</td>
-          <td class="hide-sm muted">{{ d.issue_date|date:"d/m/Y"|default:"—" }}</td>
-          <td class="num">{{ d.total_amount|default_if_none:"—" }}{% if d.total_amount is not None %} €{% endif %}</td>
-          <td>{% badge "issued" d.status %}</td>
+          <td class="cell-primary" data-label="Número"><a href="{% url 'sales:detail' d.pk %}">{{ d.document_number|default:"Sin número" }}</a></td>
+          <td class="cell-wrap cell-sub" data-label="Contacto">{{ d.company.name|default:"—" }}</td>
+          <td class="hide-sm muted" data-label="Tipo">{{ d.get_document_type_display }}</td>
+          <td class="hide-sm muted" data-label="Fecha">{{ d.issue_date|date:"d/m/Y"|default:"—" }}</td>
+          <td class="num" data-label="Total">{{ d.total_amount|default_if_none:"—" }}{% if d.total_amount is not None %} €{% endif %}</td>
+          <td data-label="Estado">{% badge "issued" d.status %}</td>
         </tr>
         {% endfor %}
       </tbody>

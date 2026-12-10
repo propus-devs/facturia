@@ -40,7 +40,8 @@
 .line-row.has-error { border-color: var(--color-danger); }
 .line-cell { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
 .line-cell label { font-size: 0.75rem; color: var(--muted-color); }
-.line-cell input { width: 100%; box-sizing: border-box; min-width: 0; }
+.line-cell input, .line-cell textarea { width: 100%; box-sizing: border-box; min-width: 0; }
+.line-cell textarea { resize: vertical; font-family: inherit; }
 .line-desc { grid-column: 1 / -1; }
 .line-remove { grid-column: 1 / -1; justify-self: end; }
 .line-error { grid-column: 1 / -1; }
@@ -48,6 +49,7 @@
   .line-head, .line-row { grid-template-columns: minmax(0, 1fr) 90px 110px 80px 80px 2.5rem; }
   .line-head { display: grid; gap: 0.6rem; padding: 0 0.75rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-color); }
   .line-desc, .line-remove { grid-column: auto; }
+  .line-row { align-items: start; }
   .line-cell label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .line-error { grid-column: 1 / -1; }
 }
@@ -94,6 +96,7 @@
 .line-list, .audit { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
 .line-list li { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.88rem; }
 .line-name { overflow-wrap: anywhere; }
+.line-name.pre-line { white-space: pre-line; }
 .line-qty, .audit small { color: var(--muted-color); font-size: 0.78rem; }
 .audit li { display: flex; flex-direction: column; font-size: 0.88rem; }
 .muted-note { margin: 0; font-size: 0.85rem; color: var(--muted-color); }

@@ -8,8 +8,12 @@ en todas las pantallas (listado, dashboard, detalle...).
     {% badge "review" doc.review_key %}
     {% badge "processing" doc.processing_status %}
 """
+from pathlib import Path
+
 from django import template
+from django.conf import settings
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 
 register = template.Library()
 
@@ -130,6 +134,30 @@ def badge_compact(kind, value, label=None):
 
 
 MONTHS_ES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+
+
+# Fuentes de los PDF (static/fonts, licencia OFL): Inter para el texto, Manrope para títulos.
+PDF_FONTS = (("Inter", 400), ("Inter", 600), ("Inter", 700), ("Manrope", 700), ("Manrope", 800))
+
+
+@register.simple_tag
+def pdf_fonts():
+    """Reglas @font-face con rutas locales: WeasyPrint no descarga nada de la red."""
+    folder = Path(settings.BASE_DIR) / "static" / "fonts"
+    return mark_safe("\n".join(
+        f'@font-face {{ font-family: "{family}"; font-weight: {weight}; '
+        f'src: url("{(folder / f"{family.lower()}-{weight}.ttf").as_uri()}"); }}'
+        for family, weight in PDF_FONTS
+    ))
+
+
+@register.filter
+def eur(value):
+    """Importe a la española para los PDF: 3915.03 -> '3.915,03 €' (punto de millares)."""
+    if value is None or value == "":
+        return ""
+    text = f"{value:,.2f}".translate(str.maketrans(",.", ".,"))
+    return f"{text}\u00a0€"
 
 
 @register.filter

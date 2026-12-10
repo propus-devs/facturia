@@ -68,7 +68,7 @@
         {% if lines %}
         <ul class="line-list">
           {% for l in lines %}
-          <li><span class="line-name">{{ l.description }}</span><span class="line-qty">{{ l.quantity|floatformat:"-4" }} × {{ l.unit_price|default_if_none:"" }} €</span></li>
+          <li><span class="line-name pre-line">{{ l.description }}</span><span class="line-qty">{{ l.quantity|floatformat:"-4" }} × {{ l.unit_price|default_if_none:"" }} €</span></li>
           {% endfor %}
         </ul>
         {% else %}<p class="muted-note">Sin líneas.</p>{% endif %}

@@ -87,7 +87,7 @@
     const rows = body.querySelectorAll(".line-row");
     const row = btn.closest(".line-row");
     if (rows.length === 1) {  // siempre queda una fila: se vacía
-      row.querySelectorAll("input").forEach((i) => { i.value = ""; });
+      row.querySelectorAll("input, textarea").forEach((i) => { i.value = ""; });
     } else {
       row.remove();
       renumber();

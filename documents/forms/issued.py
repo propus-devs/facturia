@@ -61,7 +61,15 @@ class IssuedDocumentForm(forms.Form):
 
 
 class IssuedLineForm(forms.Form):
-    description = forms.CharField(label="Concepto", required=False, max_length=500)
+    # Título y descripción se guardan juntos en `InvoiceLine.description`: 1.ª línea = título.
+    description = forms.CharField(
+        label="Título", required=False, max_length=500,
+        widget=forms.TextInput(attrs={"placeholder": "Título del concepto"}),
+    )
+    detail = forms.CharField(
+        label="Descripción", required=False,
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "Descripción (opcional)"}),
+    )
     # Enteros: las unidades facturadas no se parten (el modelo admite decimales por las facturas OCR).
     quantity = forms.IntegerField(
         label="Cantidad", required=False, initial=1, min_value=1, max_value=99999999,
@@ -73,6 +81,25 @@ class IssuedLineForm(forms.Form):
                                  max_digits=5, decimal_places=2)
     discount_pct = CommaDecimalField(label="Dto. (%)", required=False, initial=0, min_value=0, max_value=100,
                                      max_digits=5, decimal_places=2)
+
+    def clean_detail(self):
+        # El navegador envía CRLF; se guarda LF para no gastar caracteres de los 500.
+        return self.cleaned_data["detail"].replace("\r\n", "\n")
+
+    def clean(self):
+        data = super().clean()
+        text = "\n".join(part for part in (data.get("description"), data.get("detail")) if part)
+        if len(text) > 500:
+            self.add_error("detail", "Entre título y descripción no pueden superar los 500 caracteres.")
+        else:
+            data["description"] = text
+        return data
+
+
+def split_description(text):
+    """Texto guardado de una línea → valores iniciales de título y descripción."""
+    title, _, detail = (text or "").partition("\n")
+    return {"description": title, "detail": detail}
 
 
 IssuedLineFormSet = formset_factory(IssuedLineForm, extra=1)

@@ -32,6 +32,16 @@
   .viewer-toolbar button, .viewer-toolbar .toolbar-link { min-width: 2.75rem; height: 2.75rem; }
 }
 
+/* Móvil: todo en una sola línea. Los botones se reparten el ancho (hasta 2.25rem) y conservan
+   40 px de alto para pulsarlos con el dedo; los grupos se separan con un pequeño hueco. */
+@media (max-width: 640px) {
+  .viewer-toolbar { flex-wrap: nowrap; gap: 0.2rem; padding-inline: 0.4rem; font-size: 0.78rem; }
+  .viewer-group { display: contents; }
+  .viewer-toolbar button, .viewer-toolbar .toolbar-link { flex: 0 1 2.25rem; min-width: 0; height: 2.5rem; padding: 0; }
+  .viewer-toolbar .pdf-pages { flex-shrink: 0; min-width: 2.4rem; white-space: nowrap; }
+  .viewer-group + .viewer-group > :first-child, .viewer-toolbar > .toolbar-link { margin-left: 0.35rem; }
+}
+
 /* ---------- Superficie ---------- */
 .viewer-surface {
   position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden;

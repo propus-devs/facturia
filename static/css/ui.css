@@ -311,6 +311,17 @@ a.link:hover { text-decoration: underline; }
   .table-cards tr:has(td.empty) { display: block; }
 }
 
+/* En móvil cada fila es una tarjeta separada (el contenedor deja de ser un bloque único).
+   `.flat` (inicio) ya vive dentro de una tarjeta y se queda como lista. */
+@media (max-width: 640px) {
+  .table-wrapper:not(.flat):has(.table-cards) { background: none; border: 0; border-radius: 0; overflow: visible; }
+  .table-wrapper:not(.flat) .table-cards tbody { display: flex; flex-direction: column; gap: 0.75rem; }
+  .table-wrapper:not(.flat) .table-cards tbody tr {
+    border: 1px solid var(--border-color); border-radius: 12px; background: var(--grad-surface);
+  }
+  .table-wrapper:not(.flat):has(.table-cards) .table-footer-bar { border-top: 0; }
+}
+
 /* Estado de solo icono: sin fondo ni borde, solo el icono con el color del tono */
 .badge-status.badge-icon { justify-content: center; padding: 0; background: none; border: 0; border-radius: 0; }
 .badge-status.badge-icon i { font-size: 1rem; }
