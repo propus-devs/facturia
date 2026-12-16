@@ -1,0 +1,128 @@
+# Coolify (recurso «Docker Compose»): web + worker de Celery + PostgreSQL + Redis.
+#
+# En Coolify: Docker Compose Location = /docker-compose.coolify.yml
+# Variables: en la pestaña «Environment Variables»; las marcadas con :? son obligatorias.
+# Dominio: asignarlo al servicio "web" como https://tu-dominio.com:8000 (:8000 = puerto interno).
+# No se publican puertos en el host a propósito (el 8000 lo usa el panel de Coolify).
+#
+# La BD vive en el volumen postgres_data: configurar backups antes de meter datos reales.
+
+x-django-env: &django-env
+  DJANGO_SETTINGS_MODULE: billing_ai.settings.production
+  SECRET_KEY: ${SECRET_KEY:?define SECRET_KEY}
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:?define ALLOWED_HOSTS}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+  # Base de datos (servicio db de este compose)
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB}
+  POSTGRES_USER: ${POSTGRES_USER:?define POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}
+
+  # Cola
+  CELERY_BROKER_URL: redis://redis:6379/0
+
+  # Documentos en Cloudflare R2 (obligatorio en producción)
+  R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?define R2_ACCESS_KEY_ID}
+  R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?define R2_SECRET_ACCESS_KEY}
+  R2_BUCKET_NAME: ${R2_BUCKET_NAME:?define R2_BUCKET_NAME}
+  R2_ENDPOINT_URL: ${R2_ENDPOINT_URL:?define R2_ENDPOINT_URL}
+
+  # Extracción con Claude
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?define ANTHROPIC_API_KEY}
+  EXTRACTION_MODEL: ${EXTRACTION_MODEL:-claude-haiku-5-5}
+  EXTRACTION_FALLBACK_MODEL: ${EXTRACTION_FALLBACK_MODEL:-claude-sonnet-5-5}
+  EXTRACTION_AUTO_APPROVE: ${EXTRACTION_AUTO_APPROVE:-False}
+  EXTRACTION_EFFORT: ${EXTRACTION_EFFORT:-low}
+  EXTRACTION_MAX_TOKENS: ${EXTRACTION_MAX_TOKENS:-8192}   # subir (p. ej. 16000) si hay facturas muy largas
+  UPLOAD_MAX_FILE_MB: ${UPLOAD_MAX_FILE_MB:-20}
+
+  # Email y enlaces públicos (sin EMAIL_HOST o con PUBLIC_BASE_URL local, production.py no arranca)
+  EMAIL_HOST: ${EMAIL_HOST:?define EMAIL_HOST}
+  EMAIL_PORT: ${EMAIL_PORT:-587}
+  EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+  EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+  EMAIL_USE_TLS: ${EMAIL_USE_TLS:-True}
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-FacturIA <no-reply@localhost>}
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?define PUBLIC_BASE_URL}
+
+  # Ingesta antigua desde n8n
+  N8N_INGEST_ENABLED: ${N8N_INGEST_ENABLED:-True}
+
+  # Seguridad / red
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+  SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-True}
+  SECURE_HSTS_SECONDS: ${SECURE_HSTS_SECONDS:-3600}
+  STORAGE_SSE: ${STORAGE_SSE:-}   # vacío en R2
+
+  # Gunicorn (solo lo usa la web)
+  GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+  GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-180}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?define POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    image: billing_ai:latest
+    restart: unless-stopped
+    environment: *django-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    expose:
+      - "8000"
+    healthcheck:
+      # Solo TCP: Gunicorn arranca después de migrate, y así no interfieren ALLOWED_HOSTS ni la redirección a HTTPS.
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  worker:
+    build: .
+    image: billing_ai:latest
+    restart: unless-stopped
+    # El CMD de la imagen arranca gunicorn; aquí se sustituye por el worker.
+    command: celery -A billing_ai worker -l info --concurrency 2
+    environment: *django-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy   # la web ejecuta las migraciones al arrancar
+
+volumes:
+  postgres_data:
+  redis_data:
