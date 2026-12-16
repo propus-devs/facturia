@@ -94,8 +94,9 @@ services:
       start_period: 120s
 
   worker:
-    build: .
+    # Sin "build": reutiliza la imagen que construye web (así no se construye dos veces).
     image: billing_ai:latest
+    pull_policy: never
     restart: unless-stopped
     # El CMD de la imagen arranca gunicorn; aquí se sustituye por el worker.
     command: celery -A billing_ai worker -l info --concurrency 2
