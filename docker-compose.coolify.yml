@@ -1,11 +1,13 @@
-# Coolify (recurso «Docker Compose»): web + worker de Celery + PostgreSQL + Redis.
+# Coolify (recurso «Docker Compose»): web + worker de Celery + Redis.
+# PostgreSQL NO va aquí: es un recurso aparte de Coolify (POSTGRES_HOST = host de su «Postgres URL (internal)»).
+# Activar «Connect to Predefined Network» en este recurso o web y worker no verán la BD.
 #
 # En Coolify: Docker Compose Location = /docker-compose.coolify.yml
 # Variables: en la pestaña «Environment Variables»; las marcadas con :? son obligatorias.
 # Dominio: asignarlo al servicio "web" como https://tu-dominio.com:8000 (:8000 = puerto interno).
 # No se publican puertos en el host a propósito (el 8000 lo usa el panel de Coolify).
 #
-# La BD vive en el volumen postgres_data: configurar backups antes de meter datos reales.
+# Los backups se configuran en el recurso PostgreSQL.
 
 x-django-env: &django-env
   DJANGO_SETTINGS_MODULE: billing_ai.settings.production
@@ -13,15 +15,15 @@ x-django-env: &django-env
   ALLOWED_HOSTS: ${ALLOWED_HOSTS:?define ALLOWED_HOSTS}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
 
-  # Base de datos (servicio db de este compose)
-  POSTGRES_HOST: db
-  POSTGRES_PORT: "5432"
+  # Base de datos (recurso aparte en Coolify)
+  POSTGRES_HOST: ${POSTGRES_HOST:?define POSTGRES_HOST (host interno del Postgres de Coolify)}
+  POSTGRES_PORT: ${POSTGRES_PORT:-5432}
   POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB}
   POSTGRES_USER: ${POSTGRES_USER:?define POSTGRES_USER}
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}
 
   # Cola
-  CELERY_BROKER_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: redis://facturia-redis:6379/0   # nombre propio: «redis» podría chocar con otro servicio de la red compartida
 
   # Documentos en Cloudflare R2 (obligatorio en producción)
   R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?define R2_ACCESS_KEY_ID}
@@ -61,22 +63,7 @@ x-django-env: &django-env
   GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-180}
 
 services:
-  db:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER:?define POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  redis:
+  facturia-redis:
     image: redis:7-alpine
     restart: unless-stopped
     command: redis-server --appendonly yes
@@ -94,9 +81,7 @@ services:
     restart: unless-stopped
     environment: *django-env
     depends_on:
-      db:
-        condition: service_healthy
-      redis:
+      facturia-redis:
         condition: service_healthy
     expose:
       - "8000"
@@ -116,13 +101,10 @@ services:
     command: celery -A billing_ai worker -l info --concurrency 2
     environment: *django-env
     depends_on:
-      db:
-        condition: service_healthy
-      redis:
+      facturia-redis:
         condition: service_healthy
       web:
         condition: service_healthy   # la web ejecuta las migraciones al arrancar
 
 volumes:
-  postgres_data:
   redis_data:
