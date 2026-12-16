@@ -75,6 +75,12 @@
       </section>
 
       {% if is_quote %}
+      {% if send_blocked %}
+      <section class="side-card">
+        <h2>{% icon "warning" %} Presupuesto caducado</h2>
+        <p class="help-note">Caducó el {{ issued.valid_until|date:"d/m/Y" }} y ya no se puede enviar.</p>
+      </section>
+      {% endif %}
       {% if public_url %}
       <section class="side-card">
         <h2>{% icon "send" %} Enlace para el cliente</h2>
@@ -85,7 +91,7 @@
         <p class="help-note" data-copy-status role="status"></p>
         <p class="help-note">El cliente puede verlo, comentarlo y aprobarlo online.</p>
       </section>
-      {% elif quote_open %}
+      {% elif quote_open and not send_blocked %}
       <section class="side-card">
         <h2>{% icon "send" %} Enlace para el cliente</h2>
         <p class="help-note">El cliente podrá verlo, comentarlo y aprobarlo online.</p>

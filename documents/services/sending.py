@@ -56,6 +56,10 @@ def default_message(document) -> dict:
 def _check_sendable(document):
     if not document.is_issued or document.status != "approved" or not document.file:
         raise ValidationError("Solo se pueden enviar documentos emitidos.")
+    from documents.services.public_quotes import blocks_sending
+
+    if blocks_sending(document):
+        raise ValidationError("Este presupuesto ha caducado y no se puede enviar.")
 
 
 def queue_email(document, user, *, to_email, subject, body) -> DocumentSend:

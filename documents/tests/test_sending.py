@@ -85,7 +85,7 @@ def test_queue_enqueues_after_commit_and_deliver_sends_pdf(ctx, django_capture_o
 @pytest.mark.django_db
 def test_sending_a_quote_marks_it_sent(ctx):
     user, _ = ctx
-    doc = make(ctx, document_type="quote")
+    doc = make(ctx, document_type="quote", valid_until=date(2099, 1, 1))
     sending.deliver_email(queue(doc, user).pk, "x")
     doc.issued.refresh_from_db()
     assert doc.issued.quote_status == "sent"
@@ -151,3 +151,36 @@ def test_draft_page_has_no_send_button(ctx):
     from django.test import Client as WebClient
     web = WebClient(); web.force_login(ctx[0])
     assert 'id="send-dialog"' not in web.get(reverse("sales:detail", args=[make(ctx, approve=False).pk])).content.decode()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("document_type", ["quote", "proforma"])
+@pytest.mark.parametrize("quote_status", ["draft", "sent"])
+def test_expired_quote_cannot_be_sent_or_shared(ctx, document_type, quote_status):
+    user, _ = ctx
+    doc = make(ctx, document_type=document_type, valid_until=date(2099, 1, 1))
+    doc.issued.quote_status, doc.issued.valid_until = quote_status, date(2020, 1, 1)
+    doc.issued.save(update_fields=["quote_status", "valid_until"])
+    with pytest.raises(ValidationError, match="caducado"):
+        queue(doc, user)
+    with pytest.raises(ValidationError, match="caducado"):
+        sending.share_link(doc, user)
+    assert not DocumentSend.objects.exists()
+
+
+@pytest.mark.django_db
+def test_accepted_quote_can_be_sent_after_valid_until(ctx):
+    doc = make(ctx, document_type="quote", valid_until=date(2099, 1, 1))
+    doc.issued.quote_status, doc.issued.valid_until = "accepted", date(2020, 1, 1)
+    doc.issued.save(update_fields=["quote_status", "valid_until"])
+    assert queue(doc, ctx[0]).status == "queued"
+
+
+@pytest.mark.django_db
+def test_expired_quote_page_hides_send_and_share(ctx):
+    from django.test import Client as WebClient
+    web = WebClient(); web.force_login(ctx[0])
+    doc = make(ctx, document_type="quote", valid_until=date(2020, 1, 1))
+    html = web.get(reverse("sales:detail", args=[doc.pk])).content.decode()
+    assert "Presupuesto caducado" in html
+    assert 'id="send-dialog"' not in html and 'value="share"' not in html

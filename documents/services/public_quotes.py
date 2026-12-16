@@ -41,6 +41,15 @@ def is_expired(document, today: date | None = None) -> bool:
     return bool(valid_until and valid_until < (today or timezone.localdate()))
 
 
+def blocks_sending(document) -> bool:
+    """Presupuesto caducado y sin respuesta: no se envía ni se activa su enlace."""
+    return (
+        document.document_type in ("quote", "proforma")
+        and document.issued.quote_status in ("", "draft", "sent")
+        and is_expired(document)
+    )
+
+
 def can_respond(document) -> bool:
     return document.issued.quote_status == "sent" and not is_expired(document)
 

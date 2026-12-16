@@ -130,7 +130,9 @@ def test_cannot_respond_twice_when_expired_or_empty_comment(ctx):
     assert r.status_code == 400
     q.issued.refresh_from_db()
     assert q.issued.quote_status == "accepted"
-    old = quote(ctx, valid_until=date(2020, 1, 1))
+    old = quote(ctx)                                                         # se comparte vigente y caduca después
+    old.issued.valid_until = date(2020, 1, 1)
+    old.issued.save(update_fields=["valid_until"])
     assert old.issued.valid_until < timezone.localdate()
     r = WebClient().post(url(old), {"action": "accept"})
     assert r.status_code == 400 and "caducado" in r.content.decode()

@@ -163,14 +163,16 @@ class IssuedDetailView(LoginRequiredMixin, View):
 
     def get(self, request, pk):
         doc = _issued_or_404(request, pk)
+        expired = doc.status == "approved" and public_quotes.blocks_sending(doc)
         return render(request, self.template_name, {
+            "send_blocked": expired,
             "document": doc, "issued": doc.issued, "kind": kind_of(doc.document_type),
             "cfg": KINDS[kind_of(doc.document_type)],
             "lines": doc.lines.all(), "tax_lines": doc.tax_lines.all(),
             "audit_logs": doc.audit_logs.select_related("user"),
             "can_edit": doc.status == "draft", "can_approve": doc.status == "draft",
             "can_void": doc.status == "approved",
-            "can_send": doc.status == "approved",
+            "can_send": doc.status == "approved" and not expired,
             "can_rectify": doc.status == "approved" and doc.document_type in issuing.RECTIFIABLE_TYPES,
             "rectifies": doc.issued.rectifies,
             "rectifications": DocumentSelector.issued(doc.client).filter(issued__rectifies=doc).order_by("-pk"),
