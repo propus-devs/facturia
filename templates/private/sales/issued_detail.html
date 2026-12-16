@@ -81,7 +81,7 @@
         <p class="help-note">Caducó el {{ issued.valid_until|date:"d/m/Y" }} y ya no se puede enviar.</p>
       </section>
       {% endif %}
-      {% if public_url %}
+      {% if public_url and not send_blocked %}
       <section class="side-card">
         <h2>{% icon "send" %} Enlace para el cliente</h2>
         <div class="copy-row">
